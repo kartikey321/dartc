@@ -53,6 +53,7 @@ final class StandardLibraries(
     'io',
     'isolate',
     'math',
+    'nativewrappers',
     'typed_data',
   ];
 

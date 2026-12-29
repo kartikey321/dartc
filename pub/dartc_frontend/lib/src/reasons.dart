@@ -1,5 +1,8 @@
 part of '../dartc_frontend.dart';
 
+/// Where something is, as errors name it.
+typedef Position = ({String path, int line, int column});
+
 /// What the language or a library calls the construct at [site] that this front
 /// end does not build yet. No name of the program is part of it, so equal
 /// reasons in several programs ask for the same work.

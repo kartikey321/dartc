@@ -20,6 +20,7 @@ import 'src/model/shapes.dart';
 import 'src/model/source.dart';
 import 'src/model/type_text.dart';
 import 'src/model/types.dart';
+import 'src/native_types.dart';
 
 export 'src/model/elements.dart';
 export 'src/model/model.dart' show Model;
@@ -595,6 +596,3 @@ extension SiteOffset on Site {
   /// Where its text starts, in bytes from the start of the source.
   int get offset => startOf(source.tree, node);
 }
-
-/// Where something is, as errors name it.
-typedef Position = ({String path, int line, int column});

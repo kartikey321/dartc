@@ -10,4 +10,5 @@ export 'dart:ffi' show Pointer;
 export 'dart:io' show File;
 export 'dart:isolate' show Isolate;
 export 'dart:math' show pi;
+export 'dart:nativewrappers' show NativeFieldWrapperClass1;
 export 'dart:typed_data' show ByteData;

@@ -108,6 +108,7 @@ final class _ForeignTypes(
           type,
           target.type,
           isLeaf: nativeAnnotation(target)!.isLeaf,
+          receiver: nativeReceiverOf(target),
         ),
         _ => null,
       };
@@ -158,8 +159,15 @@ final class _ForeignTypes(
     FunctionType dart, {
     bool callback = false,
     bool isLeaf = false,
+    DartType? receiver,
   }) {
-    final signature = lookupSignature(types, native, dart, callback: callback);
+    final signature = lookupSignature(
+      types,
+      native,
+      dart,
+      callback: callback,
+      receiver: receiver,
+    );
     return signature == null ? null : classify(signature, isLeaf: isLeaf);
   }
 
