@@ -1,0 +1,243 @@
+Changes to Flutter 3.50.4 that let dartc compile it for this proof of concept.
+The context lines are Flutter's: Copyright 2014 The Flutter Authors, under the
+BSD license at https://github.com/flutter/flutter/blob/3.50.4/LICENSE
+
+Applied after imports of 'dart:ui' are pointed at package:ui/ui.dart.
+
+diff -ruN a/flutter/lib/src/cupertino/switch.dart b/flutter/lib/src/cupertino/switch.dart
+--- a/flutter/lib/src/cupertino/switch.dart
++++ b/flutter/lib/src/cupertino/switch.dart
+@@ -12,7 +12,7 @@
+ /// @docImport 'list_tile.dart';
+ library;
+ 
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/gestures.dart';
+diff -ruN a/flutter/lib/src/foundation/_isolates_io.dart b/flutter/lib/src/foundation/_isolates_io.dart
+--- a/flutter/lib/src/foundation/_isolates_io.dart
++++ b/flutter/lib/src/foundation/_isolates_io.dart
+@@ -3,7 +3,6 @@
+ // found in the LICENSE file.
+ 
+ import 'dart:async';
+-import 'dart:isolate';
+ 
+ import 'constants.dart';
+ import 'isolates.dart' as isolates;
+@@ -19,7 +18,6 @@
+ }) async {
+   debugLabel ??= kReleaseMode ? 'compute' : callback.toString();
+ 
+-  return Isolate.run<R>(() {
+-    return callback(message);
+-  }, debugName: debugLabel);
++  // Proof of concept: dartc has no isolates in a library yet.
++  return await callback(message);
+ }
+diff -ruN a/flutter/lib/src/foundation/persistent_hash_map.dart b/flutter/lib/src/foundation/persistent_hash_map.dart
+--- a/flutter/lib/src/foundation/persistent_hash_map.dart
++++ b/flutter/lib/src/foundation/persistent_hash_map.dart
+@@ -177,7 +177,7 @@
+       // Two different keys at the same index, resolve collision.
+       final _TrieNode newNode = _resolveCollision(
+         bitIndex + _TrieNode.hashBitsPerLevel,
+-        keyOrNull,
++        keyOrNull!,
+         valueOrNode,
+         key,
+         keyHash,
+diff -ruN a/flutter/lib/src/material/about.dart b/flutter/lib/src/material/about.dart
+--- a/flutter/lib/src/material/about.dart
++++ b/flutter/lib/src/material/about.dart
+@@ -808,7 +808,7 @@
+                   child: Column(
+                     children: <Widget>[
+                       widget.about,
+-                      const Center(child: CircularProgressIndicator()),
++                      Center(child: CircularProgressIndicator()),
+                     ],
+                   ),
+                 );
+@@ -1083,7 +1083,7 @@
+     final listWidgets = <Widget>[
+       ..._licenses,
+       if (!_loaded)
+-        const Padding(
++        Padding(
+           padding: EdgeInsets.symmetric(vertical: 24.0),
+           child: Center(child: CircularProgressIndicator()),
+         ),
+diff -ruN a/flutter/lib/src/material/dropdown.dart b/flutter/lib/src/material/dropdown.dart
+--- a/flutter/lib/src/material/dropdown.dart
++++ b/flutter/lib/src/material/dropdown.dart
+@@ -11,7 +11,7 @@
+ library;
+ 
+ import 'dart:math' as math;
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/rendering.dart';
+diff -ruN a/flutter/lib/src/material/navigation_bar.dart b/flutter/lib/src/material/navigation_bar.dart
+--- a/flutter/lib/src/material/navigation_bar.dart
++++ b/flutter/lib/src/material/navigation_bar.dart
+@@ -8,7 +8,7 @@
+ /// @docImport 'scaffold.dart';
+ library;
+ 
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/widgets.dart';
+diff -ruN a/flutter/lib/src/material/navigation_rail.dart b/flutter/lib/src/material/navigation_rail.dart
+--- a/flutter/lib/src/material/navigation_rail.dart
++++ b/flutter/lib/src/material/navigation_rail.dart
+@@ -8,7 +8,7 @@
+ /// @docImport 'scaffold.dart';
+ library;
+ 
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/widgets.dart';
+ 
+diff -ruN a/flutter/lib/src/material/paginated_data_table.dart b/flutter/lib/src/material/paginated_data_table.dart
+--- a/flutter/lib/src/material/paginated_data_table.dart
++++ b/flutter/lib/src/material/paginated_data_table.dart
+@@ -426,13 +426,13 @@
+     final List<DataCell> cells = widget.columns.map<DataCell>((DataColumn column) {
+       if (!column.numeric) {
+         haveProgressIndicator = true;
+-        return const DataCell(CircularProgressIndicator());
++        return DataCell(CircularProgressIndicator());
+       }
+       return DataCell.empty;
+     }).toList();
+     if (!haveProgressIndicator) {
+       haveProgressIndicator = true;
+-      cells[0] = const DataCell(CircularProgressIndicator());
++      cells[0] = DataCell(CircularProgressIndicator());
+     }
+     return DataRow.byIndex(index: index, cells: cells);
+   }
+diff -ruN a/flutter/lib/src/material/popup_menu.dart b/flutter/lib/src/material/popup_menu.dart
+--- a/flutter/lib/src/material/popup_menu.dart
++++ b/flutter/lib/src/material/popup_menu.dart
+@@ -6,7 +6,7 @@
+ /// @docImport 'text_button.dart';
+ library;
+ 
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/rendering.dart';
+diff -ruN a/flutter/lib/src/material/search.dart b/flutter/lib/src/material/search.dart
+--- a/flutter/lib/src/material/search.dart
++++ b/flutter/lib/src/material/search.dart
+@@ -8,7 +8,7 @@
+ /// @docImport 'list_tile.dart';
+ library;
+ 
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/services.dart';
+ import 'package:flutter/widgets.dart';
+diff -ruN a/flutter/lib/src/material/search_anchor.dart b/flutter/lib/src/material/search_anchor.dart
+--- a/flutter/lib/src/material/search_anchor.dart
++++ b/flutter/lib/src/material/search_anchor.dart
+@@ -7,7 +7,7 @@
+ 
+ import 'dart:async';
+ import 'dart:math' as math;
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/rendering.dart';
+diff -ruN a/flutter/lib/src/material/switch.dart b/flutter/lib/src/material/switch.dart
+--- a/flutter/lib/src/material/switch.dart
++++ b/flutter/lib/src/material/switch.dart
+@@ -10,7 +10,7 @@
+ /// @docImport 'switch_list_tile.dart';
+ library;
+ 
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/cupertino.dart';
+ import 'package:flutter/foundation.dart';
+diff -ruN a/flutter/lib/src/material/time_picker.dart b/flutter/lib/src/material/time_picker.dart
+--- a/flutter/lib/src/material/time_picker.dart
++++ b/flutter/lib/src/material/time_picker.dart
+@@ -8,7 +8,7 @@
+ 
+ import 'dart:async';
+ import 'dart:math' as math;
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/rendering.dart';
+diff -ruN a/flutter/lib/src/material/time_picker_theme.dart b/flutter/lib/src/material/time_picker_theme.dart
+--- a/flutter/lib/src/material/time_picker_theme.dart
++++ b/flutter/lib/src/material/time_picker_theme.dart
+@@ -10,7 +10,7 @@
+ /// @docImport 'time_picker.dart';
+ library;
+ 
+-import 'package:ui/ui.dart';
++import 'package:ui/ui.dart' hide TextStyle;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/widgets.dart';
+diff -ruN a/flutter/lib/src/rendering/flex.dart b/flutter/lib/src/rendering/flex.dart
+--- a/flutter/lib/src/rendering/flex.dart
++++ b/flutter/lib/src/rendering/flex.dart
+@@ -1357,7 +1357,7 @@
+               null;
+       final double childCrossPosition;
+       if (baselineAlign) {
+-        childCrossPosition = baselineOffset - childBaselineOffset!;
++        childCrossPosition = baselineOffset! - child.getDistanceToBaseline(textBaseline!, onlyReal: true)!;
+       } else if (crossAxisAlignment == CrossAxisAlignment.baseline &&
+           direction == Axis.horizontal) {
+         // In a baseline-aligned horizontal flex, a child without a baseline is aligned to the
+diff -ruN a/flutter/lib/src/widgets/editable_text.dart b/flutter/lib/src/widgets/editable_text.dart
+--- a/flutter/lib/src/widgets/editable_text.dart
++++ b/flutter/lib/src/widgets/editable_text.dart
+@@ -6109,7 +6109,7 @@
+       final int placeholderLocation = _value.text.length - _placeholderLocation;
+       if (_isMultiline) {
+         // The zero size placeholder here allows the line to break and keep the caret on the first line.
+-        placeholders.add(const _ScribblePlaceholder(child: SizedBox.shrink(), size: Size.zero));
++        placeholders.add(_ScribblePlaceholder(child: SizedBox.shrink(), size: Size.zero));
+         placeholders.add(
+           _ScribblePlaceholder(
+             child: const SizedBox.shrink(),
+@@ -6118,7 +6118,7 @@
+         );
+       } else {
+         placeholders.add(
+-          const _ScribblePlaceholder(child: SizedBox.shrink(), size: Size(100.0, 0.0)),
++          _ScribblePlaceholder(child: SizedBox.shrink(), size: Size(100.0, 0.0)),
+         );
+       }
+       return TextSpan(
+diff -ruN a/ui/lib/ui.dart b/ui/lib/ui.dart
+--- a/ui/lib/ui.dart
++++ b/ui/lib/ui.dart
+@@ -27,6 +27,7 @@
+ part 'compositing.dart';
+ part 'geometry.dart';
+ part 'hooks.dart';
++part 'host_hooks.dart';
+ part 'isolate_name_server.dart';
+ part 'key.dart';
+ part 'lerp.dart';
