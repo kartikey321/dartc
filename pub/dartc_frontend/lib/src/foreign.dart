@@ -130,7 +130,7 @@ extension on _Builder {
     if (isHandle) return _callOwn('_newLocal', const [], [taken]).word;
     if (_ffi(type, 'Pointer')) return _readForeign(taken, 'address').word;
     if (isNativeWrapper(type)) {
-      return _callOwn('_nativeAddressOf', const [], [taken]).word;
+      return _callOwn('nativeAddressOf', const [], [taken]).word;
     }
     if (_isForeignObject(type)) {
       final (:owner, :address) = _compoundSpan(taken);

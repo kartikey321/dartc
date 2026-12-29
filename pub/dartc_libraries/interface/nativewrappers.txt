@@ -1,3 +1,5 @@
 NativeFieldWrapperClass1.new: NativeFieldWrapperClass1 ()
 NativeFieldWrapperClass1: class
+nativeAddressOf: static int (NativeFieldWrapperClass1)
+runDueEvents: static int ()
 setNativeAddress: static void (NativeFieldWrapperClass1, int)

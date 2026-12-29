@@ -31,6 +31,9 @@ enum _Part() {
 /// The function of the libraries that runs everything scheduled.
 const _eventLoop = 'runEventLoop';
 
+/// What runs instead after the exports of a library whose host has a loop.
+const _hostLoop = 'runWhatIsDue';
+
 extension on _Builder {
   _Typed _resume(_Suspended kind, ValueId activation, _Typed passed) {
     final call = Invoke(_define(ReadField(activation, 0)), [

@@ -155,6 +155,17 @@ extension on LibraryMir {
     ];
   }).single;
 
+  /// The loop that runs after exports and callbacks. It is the one that waits
+  /// for nothing if [reached] has it, as a library with a host that has a loop
+  /// of its own asks.
+  Declaration _loopOfExports(Set<Declaration> reached) {
+    final host = _objects.ownFunction(_hostLoop, const []);
+    final loop = reached.contains(declarationOf(host.element))
+        ? host
+        : _objects.ownFunction(_eventLoop, const []);
+    return _request(loop, []);
+  }
+
   bool get _receivesFromC => _ask(() => [receivesFromC]).single;
 
   bool get _servesHandles => _ask(() => [servesHandles]).single;

@@ -323,7 +323,7 @@ final class LibraryMir(
       _reach(roots, reached, exports);
       if (_renew(reached, exports)) continue;
       if (exports.isNotEmpty && eventLoop == null && _schedules) {
-        eventLoop = _request(_objects.ownFunction(_eventLoop, const []), []);
+        eventLoop = _loopOfExports(reached);
         roots.add(eventLoop!);
         continue;
       }
