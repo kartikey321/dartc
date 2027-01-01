@@ -7,8 +7,11 @@ final class const CreationLocation._({
   required final int column,
   required final String? name,
 }) {
-  /// Not written yet: constructor calls do not pass their location.
-  external static CreationLocation? of(Object? object);
+  /// Where [object] was created, which only a class with
+  /// `@pragma('track-creation-locations')` can ask to have kept. Constructor
+  /// calls do not pass their location yet, so there is none. The official
+  /// `dart` has none either unless a tool turns tracking on.
+  static CreationLocation? of(Object? object) => null;
 
   Map<String, Object?> toJsonMap() => {
     'file': file,

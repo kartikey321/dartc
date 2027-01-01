@@ -17,6 +17,11 @@ void main() {
     expect(TimelineTask.withTaskId(task.pass()).pass(), task.pass());
   });
 
+  test('no object has a creation location', () {
+    expect(CreationLocation.of(Object()), isNull);
+    expect(CreationLocation.of(null), isNull);
+  });
+
   test('a user tag is current until the next', () {
     final tag = UserTag('mine');
     expect(tag.makeCurrent().label, 'Default');

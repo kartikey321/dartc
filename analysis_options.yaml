@@ -8,7 +8,9 @@ analyzer:
     # Has packages of its own.
     - bench/daily/**
     # The public interfaces, which are only valid as SDK libraries.
+    # Needs the packages that its tool/run.dart prepares.
+    - example/flutter_poc/{app,ui}/**
     # Programs that are only compiled.
     - test/{analysis,assets,callbacks,collection,hooks,isolates,iteration,language}/**
     - test/{library,lists,mobile,objects,parallel,programs,suspension}/**
-    - test/{threads,values,windows}/**
+    - test/{native_members,threads,values,windows}/**

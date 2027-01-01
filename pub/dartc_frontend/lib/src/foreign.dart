@@ -132,6 +132,12 @@ extension on _Builder {
     final taken = _parameter(type, value);
     if (isHandle) return _callOwn('_newLocal', const [], [taken]).word;
     if (_ffi(type, 'Pointer')) return _readForeign(taken, 'address').word;
+    if (isNativeWrapper(type)) {
+      // C has only the address, so nothing else keeps the object, and with it
+      // what C knows by the address, until C returns.
+      kept.add(taken.word);
+      return _callOwn('nativeAddressOf', const [], [taken]).word;
+    }
     if (_isForeignObject(type)) {
       final (:owner, :address) = _compoundSpan(taken);
       kept.add(owner);
@@ -172,8 +178,10 @@ extension on _Builder {
     ValueId address,
     ForeignPrototype prototype,
     FunctionType type,
-    List<_Typed> args,
-  ) {
+    List<_Typed> args, {
+    DartType? receiver,
+  }) {
+    final types = [?receiver, for (final p in type.formalParameters) p.type];
     final kept = <ValueId>[];
     final hasHandles =
         prototype.result.isHandle || prototype.arguments.any((a) => a.isHandle);
@@ -184,12 +192,7 @@ extension on _Builder {
         : _aroundC('_enterC', const [], _Value.integer);
     final words = [
       for (final (i, a) in args.indexed)
-        _toC(
-          a,
-          type.formalParameters[i].type,
-          kept,
-          isHandle: prototype.arguments[i].isHandle,
-        ),
+        _toC(a, types[i], kept, isHandle: prototype.arguments[i].isHandle),
     ];
     final result = _define(ForeignCall(address, prototype, words));
     for (final owner in kept) {
@@ -319,7 +322,11 @@ extension on _Builder {
     if (!prototype!.leaf && _isHeapless(target)) {
       sources.declarations[declarationOf(target)] = target;
     }
-    return _callForeign(address, prototype, target.type, args);
+    final receiver = nativeReceiverOf(target);
+    return _callForeign(address, prototype, target.type, [
+      if (receiver != null) _this!,
+      ...args,
+    ], receiver: receiver);
   }
 
   /// Reads the external variable of [accessor], or writes [value] to it. The

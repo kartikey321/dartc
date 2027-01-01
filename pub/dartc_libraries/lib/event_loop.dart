@@ -238,6 +238,21 @@ int runEventLoop() {
   }
 }
 
+/// Runs what waits and what is due by now, but waits for nothing, for a library
+/// whose host has a loop of its own. Gives the nanoseconds until the next alarm,
+/// 0 if one is due already, or -1 if none is set.
+int runWhatIsDue() {
+  runTasks();
+  _ring();
+  _noticeCollections();
+  eventSource?.poll(0);
+  runTasks();
+  return switch (_nextAlarm) {
+    final alarm? => max(0, alarm._due - monotonicNanoseconds()),
+    null => -1,
+  };
+}
+
 /// Rings the alarms that are due by now, but none that they set.
 void _ring() {
   final now = monotonicNanoseconds();

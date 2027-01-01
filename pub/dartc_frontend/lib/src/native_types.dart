@@ -278,6 +278,25 @@ String? _defaultAsset(LibraryElement library) => library.annotations
     ?.field('id')
     ?.text;
 
+/// The type of the object that an instance member of `@Native` gives C before
+/// its parameters, or null if it gives none.
+DartType? nativeReceiverOf(ExecutableElement element) =>
+    switch (element.enclosingElement) {
+      final InstanceElement owner
+          when element is! ConstructorElement && !element.isStatic =>
+        owner.thisType,
+      _ => null,
+    };
+
+/// Whether C can know a value of [type] by an address that the object keeps.
+bool isNativeWrapper(DartType type) =>
+    type is InterfaceType &&
+    [type, ...type.element.allSupertypes].any(
+      (t) =>
+          t.element.name == 'NativeFieldWrapperClass1' &&
+          '${t.element.library.uri}' == 'dart:nativewrappers',
+    );
+
 /// The type that `@Native` gives [element].
 DartType? nativeTypeOf(Element element) {
   for (final value in element.annotations) {

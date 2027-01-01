@@ -44,6 +44,9 @@ void main() {
     // The native entry resumes a generic callback and catches its throw.
     for (final kind in [LibraryKind.static, LibraryKind.shared])
       ('features', kind, plain, 'features'),
+    // A host with a loop of its own gets control back before a timer is due.
+    for (final kind in LibraryKind.values)
+      ('host_loop', kind, plain, 'host_loop'),
   ]) {
     test('C calls $program from ${kind.name} output$mode', () async {
       final work = Directory.systemTemp.createTempSync('dartc-library-');

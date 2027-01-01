@@ -68,7 +68,9 @@ final class StandardLibraries(
     'io',
     'isolate',
     'math',
+    'nativewrappers',
     'typed_data',
+    'ui',
   ];
 
   /// What a program can import with `dartc:`. The collector is for the compiler

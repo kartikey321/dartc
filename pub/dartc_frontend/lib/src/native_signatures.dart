@@ -39,6 +39,7 @@ NativeSignature? lookupSignature(
   FunctionType native,
   FunctionType dart, {
   bool callback = false,
+  DartType? receiver,
 }) {
   final signature = callback
       ? fixedSignature(types, native)
@@ -54,15 +55,23 @@ NativeSignature? lookupSignature(
         final type => [type],
       },
   ];
-  if (signature == null ||
-      dart.isNullable ||
-      dart.typeParameters.isNotEmpty ||
-      signature.parameters.length != dart.formalParameters.length) {
+  if (signature == null || dart.isNullable || dart.typeParameters.isNotEmpty) {
+    return null;
+  }
+  // The object of an instance member comes before the parameters.
+  final first = receiver == null ? 0 : 1;
+  if (signature.parameters.length != first + dart.formalParameters.length ||
+      receiver != null &&
+          !holdsNative(signature.parameters[0], declared[0], receiver)) {
     return null;
   }
   for (final (i, p) in dart.formalParameters.indexed) {
     if (!p.isRequiredPositional ||
-        !holdsNative(signature.parameters[i], declared[i], p.type)) {
+        !holdsNative(
+          signature.parameters[first + i],
+          declared[first + i],
+          p.type,
+        )) {
       return null;
     }
   }
@@ -80,7 +89,10 @@ NativeSignature? lookupSignature(
 /// Whether a value of [native] is one of [type] in Dart.
 bool holdsNative(NativeType native, DartType declaration, DartType type) =>
     !declaration.isNullable &&
-    (!type.isNullable || native is NativeHandle) &&
+    (!type.isNullable ||
+        native is NativeHandle ||
+        // `null` of such an object is the null pointer.
+        native is NativePointer && isNativeWrapper(type)) &&
     switch (native) {
       // C has a handle for a value of any type.
       NativeHandle() => type is! VoidType,
@@ -88,6 +100,8 @@ bool holdsNative(NativeType native, DartType declaration, DartType type) =>
       NativeInteger() => type.isDartCoreInt,
       NativeBoolean() => type.isDartCoreBool,
       NativeFloating() => type.isDartCoreDouble,
-      NativePointer() || NativeCompound() => declaration == type,
+      // C gets the address that such an object keeps.
+      NativePointer() => declaration == type || isNativeWrapper(type),
+      NativeCompound() => declaration == type,
       _ => false,
     };

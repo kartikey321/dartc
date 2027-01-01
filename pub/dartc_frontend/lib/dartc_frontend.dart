@@ -22,6 +22,7 @@ import 'src/model/sharing.dart';
 import 'src/model/source.dart';
 import 'src/model/type_text.dart';
 import 'src/model/types.dart';
+import 'src/native_types.dart';
 
 export 'src/model/elements.dart';
 export 'src/model/model.dart' show Model;
@@ -343,7 +344,7 @@ final class LibraryMir(
       _classesSeen = 0;
       _reach(roots, reached, exports);
       if (_renew(reached, exports)) continue;
-      if (exports.isNotEmpty && _entersMore(roots, exports)) continue;
+      if (exports.isNotEmpty && _entersMore(reached, roots, exports)) continue;
       _finishConstants();
       _describeForms();
       if (reached.contains(_typeTextGeneral)) _showTypes();

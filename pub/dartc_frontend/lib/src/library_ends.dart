@@ -57,9 +57,13 @@ extension on LibraryMir {
   /// Adds what C enters besides the [exports] to [roots]: the event loop if
   /// something needs it, and what looks for the end of the isolate if it can
   /// end. Gives whether there was anything.
-  bool _entersMore(Set<Declaration> roots, Set<ExecutableElement> exports) {
+  bool _entersMore(
+    Set<Declaration> reached,
+    Set<Declaration> roots,
+    Set<ExecutableElement> exports,
+  ) {
     if (eventLoop == null && _schedules) {
-      eventLoop = _request(_objects.ownFunction(_eventLoop, const []), []);
+      eventLoop = _loopOfExports(reached);
       return roots.add(eventLoop!);
     }
     if (startsIsolates && libraryCleanup == null && _opensAny) {

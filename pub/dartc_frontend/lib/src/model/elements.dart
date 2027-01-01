@@ -26,7 +26,9 @@ final class LibraryElement(super.model, final Library file) extends Element {
 
   /// Whether programs know it by a name. The compiler has others for itself.
   bool get isInSdk =>
-      file.isSystem && (uri.isScheme('dart') || uri.isScheme('dartc'));
+      file.isSystem &&
+      (uri.isScheme('dartc') ||
+          uri.isScheme('dart') && uri.pathSegments.first != 'ui');
   late final bool isForeign = '$uri' == 'dart:ffi';
   late final bool isPrimitive =
       '$uri' == 'package:dartc_libraries/primitives.dart';
