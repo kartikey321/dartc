@@ -49,6 +49,7 @@ part 'src/builder.dart';
 part 'src/statements.dart';
 part 'src/expressions.dart';
 part 'src/operators.dart';
+part 'src/type_comparisons.dart';
 part 'src/loops.dart';
 part 'src/arguments.dart';
 part 'src/collection_patterns.dart';

@@ -42,13 +42,16 @@ extension on _Builder {
       default:
         break;
     }
-    final left = _receiver(own), after = _after(own);
     if (kind == .equal || kind == .notEqual) {
       // Null is compared before any method takes it.
-      final right = _expression(other);
-      final equal = _equality(left, right, after: after);
+      var equal = _sameTypes(own, other);
+      if (equal == null) {
+        final left = _receiver(own), after = _after(own);
+        equal = _equality(left, _expression(other), after: after);
+      }
       return _boolean(kind == .equal ? equal : _define(_isZero(equal)));
     }
+    final left = _receiver(own), after = _after(own);
     final right = _operand(other), op = _operators[kind]!;
     final method = source.meant(node) as MethodElement?;
     return after == null
