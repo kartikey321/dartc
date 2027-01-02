@@ -128,6 +128,7 @@ extension on _Builder {
     DartType type,
     List<ValueId> kept, {
     bool isHandle = false,
+    bool isReceiver = false,
   }) {
     final taken = _parameter(type, value);
     if (isHandle) return _callOwn('_newLocal', const [], [taken]).word;
@@ -136,7 +137,11 @@ extension on _Builder {
       // C has only the address, so nothing else keeps the object, and with it
       // what C knows by the address, until C returns.
       kept.add(taken.word);
-      return _callOwn('nativeAddressOf', const [], [taken]).word;
+      return _callOwn(
+        isReceiver ? 'nativeReceiverAddressOf' : 'nativeAddressOf',
+        const [],
+        [taken],
+      ).word;
     }
     if (_isForeignObject(type)) {
       final (:owner, :address) = _compoundSpan(taken);
@@ -192,7 +197,13 @@ extension on _Builder {
         : _aroundC('_enterC', const [], _Value.integer);
     final words = [
       for (final (i, a) in args.indexed)
-        _toC(a, types[i], kept, isHandle: prototype.arguments[i].isHandle),
+        _toC(
+          a,
+          types[i],
+          kept,
+          isHandle: prototype.arguments[i].isHandle,
+          isReceiver: receiver != null && i == 0,
+        ),
     ];
     final result = _define(ForeignCall(address, prototype, words));
     for (final owner in kept) {

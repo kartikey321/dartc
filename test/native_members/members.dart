@@ -94,4 +94,12 @@ void main() {
   print(made);
   final total = totalOfOneUse();
   print('$total $held');
+  // An object whose address was cleared, as by `dispose`.
+  final gone = Counter();
+  setNativeAddress(gone, 0);
+  try {
+    gone.add(1);
+  } on StateError {
+    print('gone');
+  }
 }

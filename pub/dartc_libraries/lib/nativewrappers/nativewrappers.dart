@@ -21,6 +21,20 @@ void setNativeAddress(NativeFieldWrapperClass1 object, int address) =>
 int nativeAddressOf(NativeFieldWrapperClass1? object) =>
     object?._nativeAddress ?? 0;
 
+/// [nativeAddressOf] for the object that a method of C is called on. C takes
+/// that to be there, so one whose address was cleared, as by `dispose`, is an
+/// error here, as with the official `dart`.
+int nativeReceiverAddressOf(NativeFieldWrapperClass1 object) {
+  final address = object._nativeAddress;
+  if (address != 0) return address;
+  throw StateError(
+    'A Dart object attempted to access a native peer, but the native peer has '
+    'been collected (nullptr). This is usually the result of calling methods '
+    'on a native-backed object when the native resources have already been '
+    'disposed.',
+  );
+}
+
 /// For a library whose host has a loop of its own, such as a user interface.
 ///
 /// A library that calls this does not wait for its timers before an export or a

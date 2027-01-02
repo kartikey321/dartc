@@ -24,7 +24,7 @@ void main() {
     expect(built.code, 0, reason: built.errors);
     await expectRuns(
       program,
-      output: 'true true\nspecial\n5000050007 7\n20000\n5 true\n',
+      output: 'true true\nspecial\n5000050007 7\n20000\n5 true\ngone\n',
     );
   });
 }
