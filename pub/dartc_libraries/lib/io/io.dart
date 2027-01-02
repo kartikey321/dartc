@@ -12,6 +12,7 @@ import 'package:dartc_libraries/changes/changes.dart';
 import 'package:dartc_libraries/compression/compression.dart';
 import 'package:dartc_libraries/digests.dart' as digests;
 import 'package:dartc_libraries/event_loop.dart';
+import 'package:dartc_libraries/http_hook.dart';
 import 'package:dartc_libraries/primitives.dart'
     hide isArm64, isDarwin, isMobile, isWindows;
 import 'package:dartc_libraries/system/c_string.dart';

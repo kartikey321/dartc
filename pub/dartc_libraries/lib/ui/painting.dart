@@ -2755,6 +2755,7 @@ void decodeImageFromPixels(
 Image decodeImageFromPixelsSync(Uint8List pixels, int width, int height, PixelFormat format) {
   final image = Image._(_Image._(), width, height);
   _decodeImageFromPixelsSync(pixels, width, height, format.index, image._image);
+  _throwFromEngine();
   return image;
 }
 
@@ -3450,8 +3451,10 @@ base class _NativePath extends NativeFieldWrapperClass1 implements Path {
     if (matrix4 != null) {
       assert(_matrix4IsValid(matrix4));
       _addPathWithMatrix(path as _NativePath, offset.dx, offset.dy, matrix4);
+      _throwFromEngine();
     } else {
       _addPath(path as _NativePath, offset.dx, offset.dy);
+      _throwFromEngine();
     }
   }
 
@@ -3469,8 +3472,10 @@ base class _NativePath extends NativeFieldWrapperClass1 implements Path {
     if (matrix4 != null) {
       assert(_matrix4IsValid(matrix4));
       _extendWithPathAndMatrix(path as _NativePath, offset.dx, offset.dy, matrix4);
+      _throwFromEngine();
     } else {
       _extendWithPath(path as _NativePath, offset.dx, offset.dy);
+      _throwFromEngine();
     }
   }
 
@@ -6497,6 +6502,7 @@ base class FragmentShader extends Shader {
     assert(!debugDisposed, 'Tried to access uniforms on a disposed Shader: $this');
     assert(!image.debugDisposed, 'Image has been disposed');
     _setImageSampler(index, image._image, filterQuality.index);
+    _throwFromEngine();
   }
 
   /// Releases the native resources held by the [FragmentShader].
@@ -7716,6 +7722,7 @@ base class _NativeCanvas extends NativeFieldWrapperClass1 implements Canvas {
     _recorder!._canvas = this;
     cullRect ??= Rect.largest;
     _constructor(_recorder!, cullRect.left, cullRect.top, cullRect.right, cullRect.bottom);
+    _throwFromEngine();
   }
 
   @Native<Void Function(Handle, Pointer<Void>, Double, Double, Double, Double)>(
@@ -7870,6 +7877,7 @@ base class _NativeCanvas extends NativeFieldWrapperClass1 implements Canvas {
   @override
   void clipPath(Path path, {bool doAntiAlias = true}) {
     _clipPath(path as _NativePath, doAntiAlias);
+    _throwFromEngine();
   }
 
   @Native<Void Function(Pointer<Void>, Pointer<Void>, Bool)>(symbol: 'Canvas::clipPath')
@@ -8075,6 +8083,7 @@ base class _NativeCanvas extends NativeFieldWrapperClass1 implements Canvas {
   @override
   void drawPath(Path path, Paint paint) {
     _drawPath(path as _NativePath, paint._objects, paint._data);
+    _throwFromEngine();
   }
 
   @Native<Void Function(Pointer<Void>, Pointer<Void>, Handle, Handle)>(symbol: 'Canvas::drawPath')
@@ -8225,6 +8234,7 @@ base class _NativeCanvas extends NativeFieldWrapperClass1 implements Canvas {
   void drawPicture(Picture picture) {
     assert(!picture.debugDisposed);
     _drawPicture(picture as _NativePicture);
+    _throwFromEngine();
   }
 
   @Native<Void Function(Pointer<Void>, Pointer<Void>)>(symbol: 'Canvas::drawPicture')
@@ -8264,6 +8274,7 @@ base class _NativeCanvas extends NativeFieldWrapperClass1 implements Canvas {
   void drawVertices(Vertices vertices, BlendMode blendMode, Paint paint) {
     assert(!vertices.debugDisposed);
     _drawVertices(vertices, blendMode.index, paint._objects, paint._data);
+    _throwFromEngine();
   }
 
   @Native<Void Function(Pointer<Void>, Pointer<Void>, Int32, Handle, Handle)>(
@@ -8415,6 +8426,7 @@ base class _NativeCanvas extends NativeFieldWrapperClass1 implements Canvas {
   @override
   void drawShadow(Path path, Color color, double elevation, bool transparentOccluder) {
     _drawShadow(path as _NativePath, color.value, elevation, transparentOccluder);
+    _throwFromEngine();
   }
 
   @Native<Void Function(Pointer<Void>, Pointer<Void>, Uint32, Double, Bool)>(

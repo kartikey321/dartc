@@ -13,33 +13,36 @@ Each run's output is in `build/<test>/{vm,dartc}.log`, the counts in
 
 ## Result
 
-42 files give the same counts and the same failing tests on both. In the files
-that finish on both, the VM passes 226 tests and dartc 224. The other 105 fail
-on the VM too: this host has not all that `flutter_tester` is given (assets are
-not built, for one).
+45 files give the same counts and the same failing tests on both. Tests that
+fail on both do so for want of something this host does not give, such as built
+assets.
 
-These 6 differ:
+These 3 differ:
 
 | File | Why |
 | --- | --- |
-| `decode_image_from_pixels_sync` | An exception that C++ throws stops the program. The VM does not finish it either. |
-| `isolate_name_server`, `spawn` | Send ports are not in the glue (`Dart_SendPortGetIdEx`). |
-| `isolate` | A library cannot start an isolate (dartc#1006). |
-| `plugin_utilities` | Callback handles are not in the glue (`Dart_ClosureFunction`). |
-| `http_allow_http_connections` | The zone value `#flutter.io.allow_http` that bans plain HTTP is not heeded by dartc's `dart:io`. |
+| `isolate_name_server` | Another isolate uses `dart:ui`, which the glue does not serve: its functions belong to the isolate that gave them. It stops and says so. Without that test the other passes. |
+| `isolate` | The same limit: a `dart:ui` function called in another isolate. |
+| `plugin_utilities` | Callback handles need the name, class and library of a function at run time, which `dartc` does not keep. |
 
-Of the 42, five are no check: `canvas`, `gpu` and `high_bitrate_texture` wait on
-both for the tool that compares pictures, `compositing` stops on both, and
-`decode_image_from_pixels_sync` is above.
+Six of the 45 are no check: `canvas`, `gpu` and `high_bitrate_texture` wait on
+both for the tool that compares pictures, `compositing` stops on both,
+`decode_image_from_pixels_sync` does not finish on either, and every test of
+`gpu_shader_reload` is skipped.
 
-## What it found, all fixed the same day
+## What it found, all fixed
 
-- An error that nothing caught, in async code, ended the whole app. dartc does
-  that for a program; an app goes on. `dart:ui` now sets `onUncaughtError` to
-  report to `PlatformDispatcher.onError`, and else print.
+- An error that nothing caught, in async code, ended the whole app. `dart:ui`
+  now sets `onUncaughtError` to report to `PlatformDispatcher.onError`, and else
+  print.
 - A method of a native object called after `dispose` gave C++ a null pointer and
   the app segfaulted. The VM throws a `StateError`. This was a bug of our
-  `@Native` instance members in dartc (`nativeReceiverAddressOf`).
+  `@Native` instance members in dartc.
 - The glue handed back null in place of what a closure returned to C++, so line
   metrics and glyph info were always null.
 - `Dart_IsInteger` was missing.
+- An error that C++ throws stopped the app. `Dart_ThrowException` returns now,
+  the engine's code returns right after it, and `dart:ui` throws.
+- Send ports were not in the glue.
+- `dart:io` did not ask the engine's rule for plain HTTP, so the zone value
+  `#flutter.io.allow_http` was ignored.

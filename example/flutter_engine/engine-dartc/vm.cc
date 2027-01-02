@@ -29,6 +29,16 @@ FORWARD(bool, Dart_IsNull, (Dart_Handle h), (h))
 Dart_Handle Dart_NewBoolean(bool value);
 Dart_Handle Dart_TypeVoid() { return Dart_NewBoolean(true); }
 FORWARD(bool, Dart_IsError, (Dart_Handle h), (h))
+// The API for dynamic linking names the same pair of ids with a type of its own.
+Dart_Handle Dart_NewSendPortEx(Dart_PortEx port) {
+  return Dart_NewSendPortEx_DL({port.port_id, port.origin_id});
+}
+Dart_Handle Dart_SendPortGetIdEx(Dart_Handle port, Dart_PortEx* id) {
+  Dart_PortEx_DL given;
+  Dart_Handle result = Dart_SendPortGetIdEx_DL(port, &given);
+  if (!Dart_IsError_DL(result)) *id = {given.port_id, given.origin_id};
+  return result;
+}
 FORWARD(bool, Dart_IsApiError, (Dart_Handle h), (h))
 FORWARD(bool, Dart_IsFatalError, (Dart_Handle h), (h))
 FORWARD(bool, Dart_IsCompilationError, (Dart_Handle h), (h))
@@ -81,6 +91,7 @@ static struct {
   Dart_Handle (*new_list)(int64_t length);
   Dart_Handle (*to_string)(Dart_Handle object);
   int8_t (*is_int)(Dart_Handle object);
+  Dart_Handle (*throw_later)(Dart_Handle exception);
 } glue;
 
 static void* isolate_data;
@@ -94,8 +105,13 @@ static thread_local intptr_t data_length;
 EXPORT void vm_give(int32_t at, void* function) {
   reinterpret_cast<void**>(&glue)[at] = function;
 }
+// The functions of `glue` belong to the isolate that gave them, which runs on
+// the UI thread.
+static thread_local bool is_glue_thread;
+
 EXPORT void vm_start(void* api_data) {
   if (Dart_InitializeApiDL(api_data) != 0) abort();
+  is_glue_thread = true;
 }
 EXPORT void vm_took_bytes(const uint8_t* data, intptr_t length) {
   strings.emplace_back(reinterpret_cast<const char*>(data), length);
@@ -150,9 +166,10 @@ Dart_Handle Dart_SetFfiNativeResolver(Dart_Handle, Dart_FfiNativeResolver find) 
 }
 
 void Dart_PropagateError(Dart_Handle error) { stop("the engine failed", error); }
-Dart_Handle Dart_ThrowException(Dart_Handle) {
-  fprintf(stderr, "the engine threw an exception\n");
-  abort();
+// The VM does not return from here. Every native of dart:ui returns right
+// after it, and dart:ui throws then.
+Dart_Handle Dart_ThrowException(Dart_Handle exception) {
+  return or_null(glue.throw_later(exception));
 }
 
 // A "library" and a "type" are the objects that stand for a name.
@@ -246,6 +263,12 @@ Dart_Handle Dart_EmptyString() { return Dart_NewStringFromCString(""); }
 Dart_Handle Dart_StringToUTF8(Dart_Handle string, uint8_t** utf8,
                               intptr_t* length) {
   if (strings.size() > 64) strings.pop_front();
+  // A native that takes a String comes here first.
+  if (!is_glue_thread) {
+    fputs("another isolate used dart:ui, which this glue does not serve\n",
+          stderr);
+    abort();
+  }
   Dart_Handle result = glue.utf8(string);
   if (Dart_IsError(result)) return result;
   *utf8 = reinterpret_cast<uint8_t*>(strings.back().data());

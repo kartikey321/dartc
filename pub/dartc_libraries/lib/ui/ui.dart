@@ -14,6 +14,7 @@ library dart.ui;
 import 'package:dartc_libraries/event_loop.dart'
     show nextTimer, onUncaughtError, runTasks;
 import 'package:dartc_libraries/system/poller.dart' show hostedQueue, isQueueStale;
+import 'package:dartc_libraries/http_hook.dart';
 import 'package:dartc_libraries/primitives.dart'
     show closeYoungRoom, collections, monotonicNanoseconds, youngRoom;
 import 'dart:async';

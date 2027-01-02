@@ -131,10 +131,28 @@ void engineRunMicrotasks() => runTasks();
 /// When the next timer is due and the nanoseconds left, or null.
 ({int due, int left})? engineNextTimer() => nextTimer();
 
+/// What C++ threw during the native that is running. The VM does not come back
+/// from `Dart_ThrowException`. Here the native goes on and returns, as all of
+/// the engine's do right after it, and its caller throws then.
+Object? _thrownByEngine;
+
+void engineThrowLater(Object exception) => _thrownByEngine ??= exception;
+
+/// For after a native that can throw.
+void _throwFromEngine() {
+  final thrown = _thrownByEngine;
+  if (thrown == null) return;
+  _thrownByEngine = null;
+  throw thrown;
+}
+
 /// `dartc` ends a program at the first error that nothing caught. An app goes
 /// on: the error goes to `PlatformDispatcher.onError`, and else is printed, as
 /// the engine has it with the VM.
-void engineKeepRunning() {
+void engineSetUp() {
+  // The engine gives `dart:io` its rule for plain HTTP. Its setting, which
+  // this host does not read, allows it to every host by default.
+  httpConnectionHook = _getHttpConnectionHookClosure(true);
   onUncaughtError = (error, trace) {
     final handled =
         PlatformDispatcher.instance.onError?.call(error, trace) ?? false;

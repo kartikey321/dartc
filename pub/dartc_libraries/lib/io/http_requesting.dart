@@ -102,6 +102,7 @@ final class _HttpClient(final SecurityContext? _context) implements HttpClient {
     Uri url, [
     _HttpClientRequest? previous,
   ]) async {
+    if (isLibrary) httpConnectionHook?.call(url);
     final proxies = _proxiesOf(_findProxyFor?.call(url) ?? 'DIRECT');
     for (var i = 0; ; i++) {
       final proxy = proxies[i];

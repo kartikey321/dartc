@@ -56,8 +56,10 @@ python3 -I engine-tests/run.py --jobs 5
 
 ## Known limits
 
-- The engine's tests differ from the VM in 6 of 48 files; see
+- The engine's tests differ from the VM in 3 of 48 files; see
   `engine-tests/README.md`.
+- `dart:ui` works only in the first isolate, and there are no callback handles
+  for plugins.
 - C code in the app cannot open a native port: the Dart API of a library has no
   functions for them, because a library cannot start the isolate of a handler.
 - The scripts here are shell, Python and C, so the repository's rule that tools

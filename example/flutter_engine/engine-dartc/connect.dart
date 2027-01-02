@@ -146,8 +146,13 @@ Object? _newList(int length) => List<Object?>.filled(length, null);
 Object? _string(Object? object) => '$object';
 int _isInt(Object object) => object is int ? 1 : 0;
 
+Object? _throwLater(Object exception) {
+  ui.engineThrowLater(exception);
+  return null;
+}
+
 void connect() {
-  ui.engineKeepRunning();
+  ui.engineSetUp();
   final functions = <Pointer>[
     Pointer.fromFunction<Handle Function(Handle)>(_lookupClass),
     Pointer.fromFunction<Handle Function(Handle)>(_construct),
@@ -178,6 +183,7 @@ void connect() {
     Pointer.fromFunction<Handle Function(Int64)>(_newList),
     Pointer.fromFunction<Handle Function(Handle)>(_string),
     Pointer.fromFunction<Int8 Function(Handle)>(_isInt, 0),
+    Pointer.fromFunction<Handle Function(Handle)>(_throwLater),
   ];
   for (var i = 0; i < functions.length; i++) {
     _give(i, functions[i].cast());
