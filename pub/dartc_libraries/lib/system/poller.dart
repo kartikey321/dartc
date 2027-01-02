@@ -77,6 +77,18 @@ void endSharedWait() => _Poller.instance
   .._shared = null
   ..end();
 
+/// For a host with a loop of its own, which waits for the descriptors itself:
+/// the queue that becomes readable when one of them is ready.
+int get hostedQueue {
+  _Poller.instance;
+  return _queue;
+}
+
+/// Whether the queue has yet to hear of a change, so that the host has to have
+/// it looked at before a wait on it can end.
+bool get isQueueStale =>
+    _Poller.instance._changed.isNotEmpty || _Poller.instance._again != null;
+
 /// Keeps the program waiting for events until [letProgramEnd].
 void holdProgram() => _Poller.instance.begin();
 

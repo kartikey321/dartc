@@ -11,6 +11,11 @@
 /// text, layout, and rendering subsystems.
 library dart.ui;
 
+import 'package:dartc_libraries/event_loop.dart'
+    show nextTimer, onUncaughtError, runTasks;
+import 'package:dartc_libraries/system/poller.dart' show hostedQueue, isQueueStale;
+import 'package:dartc_libraries/primitives.dart'
+    show closeYoungRoom, collections, monotonicNanoseconds, youngRoom;
 import 'dart:async';
 import 'dart:collection' as collection;
 import 'dart:convert';
@@ -40,4 +45,5 @@ part 'pointer.dart';
 part 'semantics.dart';
 part 'text.dart';
 part 'window.dart';
+part 'engine_hooks.dart';
 part 'host_hooks.dart';

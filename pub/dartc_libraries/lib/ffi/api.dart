@@ -246,11 +246,15 @@ typedef _Take4 = IntPtr Function(IntPtr, IntPtr, IntPtr, IntPtr);
 Map<String, int> get _api => {
   'Dart_PostCObject': _codeAnywhere<_Take2>(internal.postCObject),
   'Dart_PostInteger': _codeAnywhere<_Take2>(internal.postInteger),
-  'Dart_NewNativePort': _codeOfVisitor<_Take3>(openNativePort),
-  'Dart_NewConcurrentNativePort': _codeOfVisitor<_Take3>(
-    openConcurrentNativePort,
-  ),
-  'Dart_CloseNativePort': _codeOfVisitor<_Take1>(internal.closeNativePort),
+  // The handler of a port runs in an isolate of its own, which a library cannot
+  // start. A library has the rest of the API without these.
+  if (!isLibrary) ...{
+    'Dart_NewNativePort': _codeOfVisitor<_Take3>(openNativePort),
+    'Dart_NewConcurrentNativePort': _codeOfVisitor<_Take3>(
+      openConcurrentNativePort,
+    ),
+    'Dart_CloseNativePort': _codeOfVisitor<_Take1>(internal.closeNativePort),
+  },
   'Dart_IsError': _codeInIsolate<_Take1>(_isError),
   'Dart_IsApiError': _codeInIsolate<_Take1>(_isApiError),
   'Dart_IsUnhandledExceptionError': _codeInIsolate<_Take1>(_isThrown),

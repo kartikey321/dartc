@@ -206,8 +206,21 @@ bool Function(Object error, StackTrace trace)? onUncaughtError;
 int get exitStatus => loadInt64(sharedWord());
 set exitStatus(int status) => store64(sharedWord(), status);
 
+/// For a host that keeps the time: when the next timer is due, by
+/// [monotonicNanoseconds], and the nanoseconds left, or null if there is none.
+({int due, int left})? nextTimer() => switch (_nextAlarm) {
+  final alarm? => (
+    due: alarm._due,
+    left: max(0, alarm._due - monotonicNanoseconds()),
+  ),
+  null => null,
+};
+
 /// Runs until nothing is left to do, and gives [exitStatus].
 int runEventLoop() {
+  // A finalizer of C that deletes a handle calls into the library while it
+  // collects. That callback ends like any other, and nothing may run here.
+  if (isLibrary && isReleasing()) return exitStatus;
   runTasks();
   var hasLooked = false;
   while (true) {
@@ -242,6 +255,9 @@ int runEventLoop() {
 /// whose host has a loop of its own. Gives the nanoseconds until the next alarm,
 /// 0 if one is due already, or -1 if none is set.
 int runWhatIsDue() {
+  // A finalizer of C that deletes a handle calls into the library while it
+  // collects. That callback ends like any other, and nothing may run here.
+  if (isReleasing()) return -1;
   runTasks();
   _ring();
   _noticeCollections();

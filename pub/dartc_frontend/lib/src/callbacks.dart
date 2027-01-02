@@ -278,7 +278,10 @@ extension on _Builder {
   }) {
     final target = (function.kind as _Functions).targets.single;
     // What serves these belongs to a command.
-    if (sources.isLibrary && heapless == null) throw const _OutsideSlice();
+    // Experiment for tonic-glue: only entries that start an isolate stay refused.
+    if (sources.isLibrary && heapless == null && isolate == .fresh) {
+      throw const _OutsideSlice();
+    }
     if (isolate == .fresh) sources.startsIsolates = true;
     if (isolate == .ofThread) sources.servesHandles = true;
     final Declaration(:library, :name) = target.routine.declaration;
