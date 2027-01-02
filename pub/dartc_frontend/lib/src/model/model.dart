@@ -202,8 +202,17 @@ final class Model(final Program program, [Sharing? sharing]) {
     types.function(result.id, positional: [for (final p in parameters) p.id]),
   ) as FunctionType;
 
-  bool isSubtypeOf(DartType a, DartType b) =>
-      algebra.subtypes.isSubtype(a.id, b.id);
+  bool isSubtypeOf(DartType a, DartType b) {
+    if (algebra.subtypes.isSubtype(a.id, b.id)) return true;
+    // At run time, a supertype of a class has no extension types in it.
+    if (a is! InterfaceType || b is! InterfaceType) return false;
+    final above = a.asInstanceOf(b.element);
+    // That lookup drops `?`.
+    if (above == null || a.isNullable && !isNullable(b)) return false;
+    final left = above.erased, right = b.erased;
+    if (left == above && right == b) return false;
+    return algebra.subtypes.isSubtype(left.id, right.id);
+  }
 
   /// Whether null is a value of [type].
   bool isNullable(DartType type) => algebra.subtypes.isNullable(type.id);

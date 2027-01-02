@@ -192,7 +192,7 @@ bool _isOrNull(DartType type, DartType one) =>
     type == one || type == one.orNull;
 
 bool _fits(InterfaceType own, InterfaceType wide) =>
-    switch (own.asInstanceOf(wide.element)) {
+    switch ((own.asInstanceOf(wide.element)?.erased as InterfaceType?)) {
       null => false,
       final base => _isCovered(base, [
         for (final t in base.typeArguments) isExact(t) ? t : t.model.otherType,
@@ -203,18 +203,21 @@ bool _fits(InterfaceType own, InterfaceType wide) =>
 /// [shape]. An argument with code of its own is the same in both.
 bool hasOwnShape(InterfaceType own, InterfaceType shape) =>
     hasShape(own, shape) &&
-    own.asInstanceOf(shape.element)!.typeArguments.indexed.every((t) {
-      final (at, argument) = t;
-      final limit = shape.typeArguments[at];
-      return argument == limit || !isExact(argument) && !isExact(limit);
-    });
+    (own.asInstanceOf(shape.element)!.erased as InterfaceType)
+        .typeArguments
+        .indexed
+        .every((t) {
+          final (at, argument) = t;
+          final limit = shape.typeArguments[at];
+          return argument == limit || !isExact(argument) && !isExact(limit);
+        });
 
 /// Whether [wide] has every shape that the static type [own] has.
 bool hasShapes(InterfaceType own, InterfaceType wide) =>
     own.model.staticShapes.of(own, wide, () => _fitsAll(own, wide));
 
 bool _fitsAll(InterfaceType own, InterfaceType wide) =>
-    switch (own.asInstanceOf(wide.element)) {
+    switch ((own.asInstanceOf(wide.element)?.erased as InterfaceType?)) {
       null => false,
       final base => _isCovered(base, base.staticShape.typeArguments, wide),
     };
