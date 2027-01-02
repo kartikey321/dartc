@@ -1,0 +1,175 @@
+diff --git a/example/flutter_engine/engine-shell/shell.dart b/example/flutter_engine/engine-shell/shell.dart
+index 1bfdd13c..17ae71a3 100644
+--- a/example/flutter_engine/engine-shell/shell.dart
++++ b/example/flutter_engine/engine-shell/shell.dart
+@@ -35,6 +35,13 @@ int engineCollections() => ui.engineCollections();
+ int engineIdleCollect(int microseconds) =>
+     ui.engineIdleCollect(microseconds) ? 1 : 0;
+ 
++/// For gc_stats.h: where collections are timed, and a collection now.
++@Export<Int64 Function()>()
++int enginePauseWords() => ui.enginePauseWords();
++
++@Export<Void Function()>()
++void engineCollectNow() => ui.engineCollectNow();
++
+ @Export<Void Function()>()
+ void engineMicrotasks() => ui.engineRunMicrotasks();
+ 
+diff --git a/pub/dartc_frontend/lib/src/primitives.dart b/pub/dartc_frontend/lib/src/primitives.dart
+index 5976b842..1bfb1a02 100644
+--- a/pub/dartc_frontend/lib/src/primitives.dart
++++ b/pub/dartc_frontend/lib/src/primitives.dart
+@@ -504,6 +504,7 @@ extension on _Builder {
+       'programId' => _ofFeatures(programId),
+       'collections' => service(countCollections, []),
+       'youngRoom' => service(youngRoom, []),
++      'pauseWords' => service(pauseWords, []),
+       'closeYoungRoom' => _command(StaticCall(closeYoungRoom, const [])),
+       'addRelease' => _command(
+         StaticCall(registerResource, [
+diff --git a/pub/dartc_ir/lib/src/heap_services.dart b/pub/dartc_ir/lib/src/heap_services.dart
+index 1bbc810c..34460cf6 100644
+--- a/pub/dartc_ir/lib/src/heap_services.dart
++++ b/pub/dartc_ir/lib/src/heap_services.dart
+@@ -20,6 +20,7 @@ const closeYoungRoom = Declaration(
+   library: 'dartc:runtime',
+   name: 'closeYoungRoom',
+ );
++const pauseWords = Declaration(library: 'dartc:runtime', name: 'pauseWords');
+ const countCollections = Declaration(
+   library: 'dartc:runtime',
+   name: 'countCollections',
+diff --git a/pub/dartc_libraries/lib/primitives.dart b/pub/dartc_libraries/lib/primitives.dart
+index 421259cf..a90a94a4 100644
+--- a/pub/dartc_libraries/lib/primitives.dart
++++ b/pub/dartc_libraries/lib/primitives.dart
+@@ -447,6 +447,9 @@ external int youngRoom();
+ /// collection.
+ external void closeYoungRoom();
+ 
++/// Temporary: where the runtime adds up how long collections took.
++external int pauseWords();
++
+ /// Nanoseconds of a clock that only goes on, and microseconds since 1970 UTC.
+ external int monotonicNanoseconds();
+ external int wallMicroseconds();
+diff --git a/pub/dartc_libraries/lib/ui/engine_hooks.dart b/pub/dartc_libraries/lib/ui/engine_hooks.dart
+index 3d6162c9..25f3d1d5 100644
+--- a/pub/dartc_libraries/lib/ui/engine_hooks.dart
++++ b/pub/dartc_libraries/lib/ui/engine_hooks.dart
+@@ -215,3 +215,18 @@ bool engineIdleCollect(int microseconds) {
+   _roomAtNotice = _inChunks ? told : -1 - told;
+   return true;
+ }
++
++/// Temporary: where the runtime adds up how long collections took.
++int enginePauseWords() => pauseWords();
++
++Object? _filler;
++
++/// Temporary: brings the next collection here, by using up the room that new
++/// objects have.
++void engineCollectNow() {
++  final before = collections();
++  while (collections() == before) {
++    _filler = Uint8List(4000);
++  }
++  _filler = null;
++}
+diff --git a/pub/dartc_libraries/lib/ui/ui.dart b/pub/dartc_libraries/lib/ui/ui.dart
+index 91670599..fd574769 100644
+--- a/pub/dartc_libraries/lib/ui/ui.dart
++++ b/pub/dartc_libraries/lib/ui/ui.dart
+@@ -15,7 +15,7 @@ import 'package:dartc_libraries/event_loop.dart'
+     show nextTimer, onUncaughtError, runTasks;
+ import 'package:dartc_libraries/system/poller.dart' show hostedQueue, isQueueStale;
+ import 'package:dartc_libraries/primitives.dart'
+-    show closeYoungRoom, collections, monotonicNanoseconds, youngRoom;
++    show closeYoungRoom, collections, monotonicNanoseconds, pauseWords, youngRoom;
+ import 'dart:async';
+ import 'dart:collection' as collection;
+ import 'dart:convert';
+diff --git a/pub/dartc_runtime/lib/dartc_runtime.dart b/pub/dartc_runtime/lib/dartc_runtime.dart
+index 3d064a29..c2fc90bc 100644
+--- a/pub/dartc_runtime/lib/dartc_runtime.dart
++++ b/pub/dartc_runtime/lib/dartc_runtime.dart
+@@ -89,6 +89,7 @@ final heapServices = {
+   _nextAttachment: 0,
+   runningFinalizer: 0,
+   countCollections: 0,
++  pauseWords: 0,
+   closeResourcesAtExit: 0,
+   disposeHeap: 0,
+   dropHeap: 0,
+diff --git a/pub/dartc_runtime/lib/src/access.dart b/pub/dartc_runtime/lib/src/access.dart
+index d9c1c4dd..65cbb5b9 100644
+--- a/pub/dartc_runtime/lib/src/access.dart
++++ b/pub/dartc_runtime/lib/src/access.dart
+@@ -32,6 +32,13 @@ LirFunction _reinterpret(Declaration id, CallSignature signature) {
+   return f.finish(signature: signature);
+ }
+ 
++LirFunction _pauseWords() {
++  final f = WordBuilder(pauseWords);
++  final b = f.block();
++  b.end = Return(b.offset(b.data(heapState), _pauses));
++  return f.finish();
++}
++
+ LirFunction _countCollections() {
+   final f = WordBuilder(countCollections);
+   final b = f.block();
+diff --git a/pub/dartc_runtime/lib/src/heap.dart b/pub/dartc_runtime/lib/src/heap.dart
+index 23ef6524..5c4a8cd9 100644
+--- a/pub/dartc_runtime/lib/src/heap.dart
++++ b/pub/dartc_runtime/lib/src/heap.dart
+@@ -90,7 +90,10 @@ const _largest = heapLargest, _granted = heapGranted, _needed = heapNeeded;
+ // What a collection marks before other threads help.
+ const _alone = heapAlone;
+ 
+-const _heapStateBytes = _nurseryEnd;
++// Temporary, to time collections: for full and then young ones how many there
++// were and the nanoseconds they took, and two times as the system gives them.
++const _pauses = _nurseryEnd;
++const _heapStateBytes = _nurseryEnd + 64;
+ // In an isolate, the memory for its heap, before it uses that too.
+ const _held = _heapStateBytes;
+ 
+@@ -290,6 +293,7 @@ final class HeapPlan(
+       ],
+       ..._lifetimeServices(features),
+       if (entries.contains(countCollections)) _countCollections(),
++      if (entries.contains(pauseWords)) _pauseWords(),
+       if (entries.contains(wordOfReference))
+         _reinterpret(wordOfReference, const CallSignature(references: {0})),
+       if (entries.contains(referenceOfWord))
+@@ -465,7 +469,28 @@ final class _Allocator(final PageServices pages, final HeapPlan plan) {
+       exhausted.branch(collected, grow, again);
+     }
+     // Zero until collection, one after a full walk, two after a young one.
++    // CLOCK_MONOTONIC_RAW of macOS, which counts nanoseconds.
++    again.call(clockTime, [again.number(4), again.offset(heap, _pauses + 32)]);
+     final young = again.add(collect());
++    again.call(clockTime, [again.number(4), again.offset(heap, _pauses + 48)]);
++    final seconds = again.minus(
++      again.read(heap, _pauses + 48),
++      again.read(heap, _pauses + 32),
++    );
++    final nanoseconds = again.sum(
++      again.times(seconds, again.number(1000000000)),
++      again.minus(
++        again.read(heap, _pauses + 56),
++        again.read(heap, _pauses + 40),
++      ),
++    );
++    final at = again.sum(heap, again.times(young, again.number(16)));
++    again.write(at, _pauses, again.offset(again.read(at, _pauses), 1));
++    again.write(
++      at,
++      _pauses + 8,
++      again.sum(again.read(at, _pauses + 8), nanoseconds),
++    );
+     again.jump(attempt, [again.offset(young, 1)]);
+     _growArena();
+     return f.finish(signature: _returnsReference);

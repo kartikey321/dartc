@@ -1,0 +1,113 @@
+# Missing when the engine is linked without the Dart VM.
+# "step 2" marks what lib/ui alone already lacked.
+
+## Used by code that stays: 35
+Dart_BooleanValue                                            runtime.dart_vm_initializer ui.platform_configuration
+Dart_ClassLibrary                                    step 2  ui.dart_runtime_hooks
+Dart_ClassName                                       step 2  ui.dart_runtime_hooks
+Dart_ClosureFunction                                 step 2  ui.dart_runtime_hooks
+Dart_FunctionIsStatic                                step 2  ui.dart_runtime_hooks
+Dart_FunctionName                                    step 2  ui.dart_runtime_hooks
+Dart_FunctionOwner                                   step 2  ui.dart_runtime_hooks
+Dart_GetClass                                        step 2  dart_plugin_registrant.dart_plugin_registrant ui.callback_cache
+Dart_GetStaticMethodClosure                          step 2  ui.callback_cache
+Dart_Invoke                                          step 2  tonic.dart_invoke ui.dart_runtime_hooks ui.platform_message_response_dart
+Dart_IsFunction                                      step 2  ui.dart_runtime_hooks
+Dart_IsInstance                                      step 2  ui.dart_runtime_hooks
+Dart_IsInteger                                       step 2  ui.scene_builder
+Dart_IsLibrary                                       step 2  tonic.file_loader ui.dart_runtime_hooks
+Dart_IsTearOff                                       step 2  ui.dart_runtime_hooks
+Dart_LibraryUrl                                      step 2  tonic.file_loader ui.dart_runtime_hooks
+Dart_LoadELF                                                 embedder.embedder
+Dart_NewExternalTypedData                            step 2  tonic.file_loader ui.fragment_shader
+Dart_NewList                                         step 2  ui.fragment_program
+Dart_NewListOfType                                   step 2  ui.platform_configuration
+Dart_NewMap                                          step 2  ui.fragment_program
+Dart_NewSendPortEx                                   step 2  ui.isolate_name_server_natives
+Dart_NewUnmodifiableExternalTypedDataWithFinalizer   step 2  ui.platform_message_response_dart
+Dart_NotifyIdle                                              runtime.runtime_controller
+Dart_PostCObject                                     step 2  ui.platform_message_response_dart_port
+Dart_RootLibrary                                     step 2  runtime.dart_isolate runtime.dart_service_isolate ui.callback_cache
+Dart_SendPortGetIdEx                                 step 2  ui.isolate_name_server_natives
+Dart_ServiceSendDataEvent                            step 2  ui.dart_runtime_hooks
+Dart_SetPerformanceMode                              step 2  ui.platform_configuration
+Dart_TimelineGetMicros                                       common.animator runtime.dart_vm runtime.dart_vm_initializer
+Dart_TypeObject                                      step 2  ui.fragment_program
+Dart_TypeString                                      step 2  ui.fragment_program
+Dart_TypeVoid                                        step 2  ui.image_descriptor ui.immutable_buffer
+Dart_UnloadELF                                               embedder.embedder
+dart::bin::SetupDartIoLibrary                                io.dart_io
+
+## Used only by files to be written anew: 72
+Dart_Cleanup                                                 runtime.dart_vm_initializer
+Dart_CreateIsolateGroup                                      runtime.dart_isolate
+Dart_CreateIsolateInGroup                                    runtime.dart_isolate
+Dart_DeferredLoadComplete                                    runtime.dart_isolate
+Dart_DeferredLoadCompleteError                               runtime.dart_isolate
+Dart_DetectNullSafety                                        runtime.dart_snapshot
+Dart_False                                                   runtime.dart_isolate
+Dart_FinalizeLoading                                         runtime.dart_isolate
+Dart_GetNativeArgument                                       runtime.dart_service_isolate
+Dart_GetStickyError                                          runtime.dart_isolate
+Dart_HandleMessage                                           tonic.dart_message_handler
+Dart_HandleServiceMessages                                   tonic.dart_message_handler
+Dart_HasLivePorts                                            tonic.dart_message_handler
+Dart_HasServiceMessages                                      tonic.dart_message_handler
+Dart_Initialize                                              runtime.dart_vm_initializer
+Dart_InitializeNativeAssetsResolver                          runtime.dart_isolate
+Dart_IsKernel                                                runtime.dart_isolate
+Dart_IsPausedOnExit                                          tonic.dart_message_handler
+Dart_IsPausedOnStart                                         tonic.dart_message_handler
+Dart_IsPrecompiledRuntime                                    runtime.dart_vm
+Dart_IsServiceIsolate                                        runtime.dart_isolate
+Dart_IsString                                                tonic.file_loader
+Dart_IsolateFlagsInitialize                                  runtime.dart_isolate
+Dart_IsolateGroupData                                        runtime.dart_isolate
+Dart_IsolateMakeRunnable                                     runtime.dart_isolate runtime.dart_service_isolate
+Dart_IsolateServiceId                                        runtime.dart_isolate
+Dart_LoadLibraryFromKernel                                   runtime.dart_isolate tonic.file_loader
+Dart_NewUnhandledExceptionError                              tonic.file_loader
+Dart_NewUserTag                                              runtime.dart_isolate
+Dart_RecordTimelineEvent                                     runtime.dart_vm runtime.dart_vm_initializer
+Dart_RegisterIsolateServiceRequestCallback                   runtime.service_protocol
+Dart_SetCurrentThreadOwnsIsolate                             runtime.dart_isolate
+Dart_SetCurrentUserTag                                       runtime.dart_isolate
+Dart_SetDartLibrarySourcesKernel                             runtime.dart_vm
+Dart_SetDeferredLoadHandler                                  runtime.dart_isolate
+Dart_SetEmbedderInformationCallback                          runtime.dart_vm
+Dart_SetFileModifiedCallback                                 runtime.dart_vm
+Dart_SetLibraryTagHandler                                    runtime.dart_isolate
+Dart_SetMessageNotifyCallback                                tonic.dart_message_handler
+Dart_SetNativeResolver                                       runtime.dart_service_isolate
+Dart_SetPausedOnExit                                         tonic.dart_message_handler
+Dart_SetPausedOnStart                                        tonic.dart_message_handler
+Dart_SetRootLibrary                                          runtime.dart_isolate runtime.dart_service_isolate
+Dart_SetServiceStreamCallbacks                               runtime.dart_vm
+Dart_SetThreadName                                           runtime.dart_isolate
+Dart_SetVMFlags                                              runtime.dart_vm
+Dart_ShouldPauseOnExit                                       tonic.dart_message_handler
+Dart_ShouldPauseOnStart                                      tonic.dart_message_handler
+Dart_ShutdownIsolate                                         runtime.dart_isolate runtime.dart_service_isolate tonic.dart_message_handler
+Dart_TimelineGetTicks                                        runtime.dart_timestamp_provider
+Dart_TimelineGetTicksFrequency                               runtime.dart_timestamp_provider
+Dart_ToString                                                runtime.dart_vm_initializer
+dart::bin::BootstrapDartIo                                   runtime.dart_vm
+dart::bin::CleanupDartIo                                     runtime.dart_vm
+dart::bin::CloseFile                                         runtime.dart_vm
+dart::bin::GetEntropy                                        runtime.dart_vm
+dart::bin::GetIOEmbedderInformation                          runtime.dart_vm
+dart::bin::NativeAssets::Dlclose                             runtime.dart_isolate
+dart::bin::NativeAssets::DlopenAbsolute                      runtime.dart_isolate
+dart::bin::NativeAssets::DlopenExecutable                    runtime.dart_isolate
+dart::bin::NativeAssets::DlopenProcess                       runtime.dart_isolate
+dart::bin::NativeAssets::DlopenRelative                      runtime.dart_isolate
+dart::bin::NativeAssets::DlopenSystem                        runtime.dart_isolate
+dart::bin::NativeAssets::Dlsym                               runtime.dart_isolate
+dart::bin::OpenFile                                          runtime.dart_vm
+dart::bin::Platform::Initialize                              runtime.dart_vm
+dart::bin::ReadFile                                          runtime.dart_vm
+dart::bin::SetCaptureStderr                                  runtime.dart_vm
+dart::bin::SetCaptureStdout                                  runtime.dart_vm
+dart::bin::SetExecutableName                                 runtime.dart_vm
+dart::bin::SetSystemTempDirectory                            runtime.dart_vm
+dart::bin::WriteFile                                         runtime.dart_vm
