@@ -54,6 +54,8 @@ final nurseryFunctions = {
   gatherSpans: 1,
   walkSpans: 3,
   keepSpan: 2,
+  youngRoom: 0,
+  closeYoungRoom: 0,
 };
 
 /// What they call besides each other, by the names there.

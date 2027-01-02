@@ -97,6 +97,8 @@ final heapServices = {
 /// Word counts of calls implemented by the runtime at the library boundary.
 final libraryServices = {
   ...heapServices,
+  youngRoom: 0,
+  closeYoungRoom: 0,
   ...threadFunctions,
   copyString: 3,
   joinStrings: 2,

@@ -503,6 +503,8 @@ extension on _Builder {
       'featureLock' => _ofFeatures(featureLock),
       'programId' => _ofFeatures(programId),
       'collections' => service(countCollections, []),
+      'youngRoom' => service(youngRoom, []),
+      'closeYoungRoom' => _command(StaticCall(closeYoungRoom, const [])),
       'addRelease' => _command(
         StaticCall(registerResource, [
           args.single.word,

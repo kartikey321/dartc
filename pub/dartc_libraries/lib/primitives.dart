@@ -439,6 +439,14 @@ external void addExternalBytes(int count);
 /// references that it cleared.
 external int collections();
 
+/// The bytes left for new objects before a collection, or -1 if the heap does
+/// not tell.
+external int youngRoom();
+
+/// Leaves no room for new objects, so that one of the next to be made brings a
+/// collection.
+external void closeYoungRoom();
+
 /// Nanoseconds of a clock that only goes on, and microseconds since 1970 UTC.
 external int monotonicNanoseconds();
 external int wallMicroseconds();

@@ -117,3 +117,40 @@ void _leaveNooks(_Heap heap, int count) {
   }
   keepSpan(from, to);
 }
+
+/// The bytes left for new objects before a collection is due. In chunks, that
+/// is the grant in use or aside and the spans after it. Without chunks it is
+/// what is left of the budget, less one and negated, so that the two can be
+/// told apart.
+int youngRoom() {
+  final heap = _Heap(heapState());
+  if (heap[heapChunks] == 0) {
+    return -1 - _larger(0, heap[heapBudget] - heap[heapSpent]);
+  }
+  final grant = heap._at + (heap[heapMode] != 0 ? heapCursor : heapAside);
+  var room = loadInt64(grant + heapLimit - heapCursor) - loadInt64(grant);
+  var span = loadInt64(grant + heapScan - heapCursor);
+  while (span != 0) {
+    room += loadInt64(span + 8) - span;
+    span = loadInt64(span);
+  }
+  return room;
+}
+
+/// Leaves no room for new objects, so that the next small one which finds none
+/// brings a collection. The collection gathers the spans anew.
+/// This is for a heap with an index, as that of a program with arrays is.
+void closeYoungRoom() {
+  final heap = _Heap(heapState());
+  if (heap[heapChunks] == 0) {
+    // No narrow span and no wide one is left, and the budget is spent.
+    heap[heapScan] = heap[heapLastMark];
+    heap[heapRows] = 0;
+    heap[heapLimit] = heap.cursor;
+    heap[heapSpent] = _larger(heap[heapSpent], heap[heapBudget]);
+    return;
+  }
+  final grant = heap._at + (heap[heapMode] != 0 ? heapCursor : heapAside);
+  store64(grant + heapLimit - heapCursor, loadInt64(grant));
+  store64(grant + heapScan - heapCursor, 0);
+}

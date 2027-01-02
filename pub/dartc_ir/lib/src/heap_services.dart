@@ -15,6 +15,11 @@ const registerResource = Declaration(
 );
 
 /// How often the collector has run.
+const youngRoom = Declaration(library: 'dartc:runtime', name: 'youngRoom');
+const closeYoungRoom = Declaration(
+  library: 'dartc:runtime',
+  name: 'closeYoungRoom',
+);
 const countCollections = Declaration(
   library: 'dartc:runtime',
   name: 'countCollections',
